@@ -17,6 +17,8 @@ from model_bench import __version__
 from model_bench.config import BenchConfig, ConfigError, ModelSpec, load_config
 from model_bench.providers.base import Provider
 from model_bench.providers.registry import PROVIDERS, ProviderSkip, build_provider
+from model_bench.report import build_document, write_reports
+from model_bench.results import TaskResult
 from model_bench.runner import run_task
 from model_bench.tasks import TaskLoadError, load_tasks
 
@@ -50,6 +52,12 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd.add_argument("--task", action="append", dest="task_ids", help="run one task id; repeatable")
     run_cmd.add_argument("--repairs", type=int, default=None, help="extra attempts after a failure")
     run_cmd.add_argument("--timeout", type=float, default=None, help="per-attempt test timeout in seconds")
+    run_cmd.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="directory for report.md, report.json, and report.html (default: the config output_dir)",
+    )
 
     args = parser.parse_args(argv)
     try:
@@ -83,6 +91,7 @@ def _run(args: argparse.Namespace) -> int:
     if not tasks:
         raise TaskLoadError(f"no tasks in {tasks_dir}")
 
+    results: list[TaskResult] = []
     with tempfile.TemporaryDirectory(prefix="model-bench-") as temporary:
         root = Path(temporary)
         for target in targets:
@@ -98,6 +107,7 @@ def _run(args: argparse.Namespace) -> int:
                     timeout=timeout,
                     sandbox=sandbox,
                 )
+                results.append(result)
                 passed += int(result.passed)
                 pass_at_1 += int(result.pass_at_1)
                 mark = "pass" if result.passed else "fail"
@@ -108,6 +118,11 @@ def _run(args: argparse.Namespace) -> int:
                 )
             total = len(tasks)
             print(f"{target.provider.name}/{target.model}: {passed}/{total} passed (pass@1 {pass_at_1}/{total})")
+    output = args.output or (config.output_dir if config is not None else None)
+    if output is not None:
+        document = build_document(results, repairs=repairs)
+        for path in write_reports(output, document):
+            print(f"wrote {path}")
     return 0
 
 

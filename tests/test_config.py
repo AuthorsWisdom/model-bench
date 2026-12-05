@@ -52,7 +52,7 @@ def test_run_skips_providers_with_no_key_and_does_not_call_out(monkeypatch, caps
     assert "no providers could run" in err
 
 
-def test_run_uses_only_providers_that_have_keys(monkeypatch, capsys):
+def test_run_uses_only_providers_that_have_keys(monkeypatch, capsys, tmp_path: Path):
     monkeypatch.setenv("XAI_API_KEY", "test-key-not-a-real-secret")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
@@ -73,7 +73,20 @@ def test_run_uses_only_providers_that_have_keys(monkeypatch, capsys):
         raise AssertionError("network was called")
 
     monkeypatch.setattr("urllib.request.urlopen", explode)
-    status = main(["run", "--config", str(SAMPLE), "--tasks-dir", str(DATA), "--repairs", "0"])
+    output = tmp_path / "reports"
+    status = main(
+        [
+            "run",
+            "--config",
+            str(SAMPLE),
+            "--tasks-dir",
+            str(DATA),
+            "--repairs",
+            "0",
+            "--output",
+            str(output),
+        ]
+    )
     assert status == 0
     assert seen == ["grok-4.7"]
     captured = capsys.readouterr()
