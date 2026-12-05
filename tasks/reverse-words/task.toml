@@ -1,0 +1,3 @@
+id = "reverse-words"
+title = "Reverse each word"
+timeout_seconds = 20

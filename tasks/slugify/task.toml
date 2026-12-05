@@ -1,0 +1,3 @@
+id = "slugify"
+title = "ASCII slug"
+timeout_seconds = 20
