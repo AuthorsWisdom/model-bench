@@ -1,0 +1,37 @@
+# Models to run, in order. xAI Grok is the default first entry.
+# Model ids were taken from each vendor's docs on 2026-12-05. Change them
+# freely; the client sends the id you write here and does not rewrite it.
+#
+# Rates are public short-context list prices in USD per 1M tokens. They are
+# used only to estimate cost when the API returns token counts and no dollar
+# cost. Long-context requests cost more than this estimate. This file stores
+# no benchmark scores.
+#
+# Docs:
+#   https://docs.x.ai/developers/models
+#   https://platform.claude.com/docs/en/about-claude/pricing
+#   https://developers.openai.com/api/docs/pricing
+
+[runner]
+tasks_dir = "tasks"
+repairs = 1
+timeout_seconds = 60
+output_dir = "results"
+
+[[models]]
+provider = "xai"
+model = "grok-4.7"
+input_usd_per_million = 2.0
+output_usd_per_million = 6.0
+
+[[models]]
+provider = "anthropic"
+model = "claude-sonnet-5-5"
+input_usd_per_million = 2.0
+output_usd_per_million = 10.0
+
+[[models]]
+provider = "openai"
+model = "gpt-6.2-sol"
+input_usd_per_million = 2.0
+output_usd_per_million = 10.0

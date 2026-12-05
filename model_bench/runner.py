@@ -129,6 +129,7 @@ def _one_attempt(
             input_tokens=_usage_attr(completion, "input_tokens"),
             output_tokens=_usage_attr(completion, "output_tokens"),
             cost_usd=_usage_attr(completion, "cost_usd"),
+            cost_source=_usage_attr(completion, "cost_source"),
             wall_seconds=time.perf_counter() - started,
         ),
         completion.text,
@@ -153,6 +154,7 @@ def _failed_attempt(
         input_tokens=_usage_attr(completion, "input_tokens"),
         output_tokens=_usage_attr(completion, "output_tokens"),
         cost_usd=_usage_attr(completion, "cost_usd"),
+        cost_source=_usage_attr(completion, "cost_source"),
         wall_seconds=time.perf_counter() - started,
     )
 

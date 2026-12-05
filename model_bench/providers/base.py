@@ -20,15 +20,46 @@ class Message:
 
 @dataclass(frozen=True)
 class Usage:
-    """Token counts and an optional dollar cost reported by the API.
+    """Token counts and an optional dollar cost.
 
-    `cost_usd` is set only when the provider response includes a cost.
-    A missing cost stays `None`; callers may estimate one from configured rates.
+    `cost_usd` comes from the API when the response includes a cost
+    (`cost_source="api"`). Otherwise, when the API reports token counts and
+    the config has per-million rates, the provider fills an estimate
+    (`cost_source="estimate"`). Missing usage stays `None`.
     """
 
     input_tokens: int | None = None
     output_tokens: int | None = None
     cost_usd: float | None = None
+    cost_source: str | None = None
+
+
+def apply_cost_estimate(
+    usage: Usage,
+    input_usd_per_million: float | None,
+    output_usd_per_million: float | None,
+) -> Usage:
+    """Fill `cost_usd` from configured rates when the API did not return one."""
+
+    if usage.cost_usd is not None:
+        return usage
+    if (
+        usage.input_tokens is None
+        or usage.output_tokens is None
+        or input_usd_per_million is None
+        or output_usd_per_million is None
+    ):
+        return usage
+    cost = (
+        usage.input_tokens * input_usd_per_million
+        + usage.output_tokens * output_usd_per_million
+    ) / 1_000_000
+    return Usage(
+        input_tokens=usage.input_tokens,
+        output_tokens=usage.output_tokens,
+        cost_usd=cost,
+        cost_source="estimate",
+    )
 
 
 @dataclass(frozen=True)

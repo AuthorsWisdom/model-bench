@@ -19,6 +19,7 @@ class AttemptRecord:
     input_tokens: int | None
     output_tokens: int | None
     cost_usd: float | None
+    cost_source: str | None
     wall_seconds: float
 
 
