@@ -1,0 +1,4 @@
+id = "double"
+title = "Double an integer"
+timeout_seconds = 20
+test_command = ["python", "-m", "pytest", "-q", "tests"]

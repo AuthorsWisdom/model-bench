@@ -1,0 +1,3 @@
+id = "gb-2bpp-tile"
+title = "Game Boy 2bpp tile encoder"
+timeout_seconds = 20

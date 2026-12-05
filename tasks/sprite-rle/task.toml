@@ -1,0 +1,3 @@
+id = "sprite-rle"
+title = "Sprite run-length encoding"
+timeout_seconds = 20
