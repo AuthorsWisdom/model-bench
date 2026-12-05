@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-bench"
+version = "0.1.0"
+description = "Run the same coding tasks against several LLM providers and compare pass rates."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Christopher Espinoza" }]
+keywords = ["benchmark", "llm", "coding", "grok", "evaluation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+model-bench = "model_bench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AuthorsWisdom/model-bench"
+Source = "https://github.com/AuthorsWisdom/model-bench"
+
+[tool.setuptools.packages.find]
+include = ["model_bench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+norecursedirs = [".*", "build", "dist", "data", "*.egg", "*.egg-info"]
